@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>奖项墙 · Siu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0a;
+            color: #f0f0f0;
+            font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ── Nav ── */
+        .mag-nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            padding: 20px 48px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; mix-blend-mode: difference;
+        }
+        .mag-nav__logo {
+            font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700;
+            letter-spacing: 4px; text-transform: uppercase; color: #fff; text-decoration: none;
+        }
+        .mag-nav__links { display: flex; align-items: center; gap: 28px; list-style: none; }
+        .mag-nav__links li a {
+            font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.3s ease;
+        }
+        .mag-nav__links li a:hover { color: rgba(255,255,255,0.7); }
+        .mag-nav__links li a.active { color: #fff; }
+        .mag-nav__right { display: flex; align-items: center; gap: 24px; }
+        .mag-nav__issue { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+        .lang-toggle {
+            font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+            color: rgba(255,255,255,0.2); background: transparent;
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+            padding: 4px 12px; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif; white-space: nowrap;
+        }
+        .lang-toggle:hover { color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.2); }
+        .mag-nav__logout {
+            font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+            color: rgba(255,255,255,0.25); text-decoration: none;
+            padding: 6px 14px; border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+            transition: all 0.3s ease; cursor: pointer;
+        }
+        .mag-nav__logout:hover { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.2); background: rgba(255,255,255,0.04); }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 50vh;
+            display: flex; flex-direction: column; justify-content: center;
+            padding: 140px 48px 60px; position: relative; background: #0a0a0a;
+        }
+        .hero::after {
+            content: ''; position: absolute; bottom: 0; left: 48px; right: 48px;
+            height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+        }
+        .hero__overline {
+            font-size: 11px; letter-spacing: 4px; text-transform: uppercase;
+            color: #f5576c; margin-bottom: 6px; font-weight: 500;
+        }
+        .hero__title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(56px, 8vw, 96px); font-weight: 700; line-height: 0.95;
+            color: #fff; margin-bottom: 12px;
+        }
+        .hero__sub {
+            font-size: clamp(13px, 1.5vw, 18px); font-weight: 300;
+            color: rgba(255,255,255,0.3); letter-spacing: 4px;
+        }
+
+        /* ── Grid ── */
+        .awards-section {
+            padding: 60px 48px 100px;
+            max-width: 1200px; margin: 0 auto;
+        }
+        .awards-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 3px;
+        }
+        .award-card {
+            position: relative;
+            padding: 48px 28px;
+            background: #0d0d0d;
+            border: 1px solid rgba(255,255,255,0.04);
+            text-align: center;
+            transition: background 0.3s, border-color 0.3s, transform 0.3s;
+            cursor: default;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            min-height: 200px;
+        }
+        .award-card:hover {
+            background: #111;
+            border-color: rgba(255,255,255,0.08);
+            transform: translateY(-3px);
+        }
+        .award-card__icon {
+            font-size: 34px; margin-bottom: 14px; display: block;
+        }
+        .award-card__title {
+            font-family: 'Playfair Display', serif;
+            font-size: 17px; font-weight: 700; color: #fff; margin-bottom: 4px;
+        }
+        .award-card__hint {
+            font-size: 11px; color: rgba(255,255,255,0.15); letter-spacing: 1px;
+        }
+        .award-card__badge {
+            position: absolute; top: 12px; right: 16px;
+            font-family: 'DM Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.06);
+        }
+
+        /* ── Footer ── */
+        .mag-footer {
+            padding: 48px; text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .mag-footer p { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.15); }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+
+        @media (max-width: 768px) {
+            .mag-nav { padding: 18px 24px; }
+            .mag-nav__links { display: none; }
+            .hero { padding: 100px 24px 40px; }
+            .hero::after { left: 24px; right: 24px; }
+            .awards-section { padding: 40px 24px 60px; }
+            .awards-grid { grid-template-columns: repeat(2, 1fr); }
+            .award-card { padding: 32px 20px; min-height: 160px; }
+            .mag-footer { padding: 32px 24px; }
+        }
+        @media (max-width: 480px) {
+            .awards-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="mag-nav">
+        <a class="mag-nav__logo" href="作品集.html">Siu</a>
+        <ul class="mag-nav__links">
+            <li><a href="作品集.html" data-i18n="navPortfolio">作品集</a></li>
+            <li><a href="自我介绍.html" data-i18n="navSelfIntro">自我介绍</a></li>
+            <li><a href="大转盘.html" data-i18n="navWheel">大转盘</a></li>
+            <li><a class="active" data-i18n="navAwards">奖项墙</a></li>
+            <li><a href="小恐龙.html" data-i18n="navDino">小恐龙</a></li>
+        </ul>
+        <div class="mag-nav__right">
+            <span class="mag-nav__issue">vol.01 · 2026</span>
+            <button class="lang-toggle" id="langToggle">EN</button>
+            <a class="mag-nav__logout" href="index.html" data-i18n="logout">退出登录</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero__overline" data-i18n="heroOverline">Awards</div>
+        <h1 class="hero__title" data-i18n="heroTitle">奖项墙</h1>
+        <p class="hero__sub" data-i18n="heroSub">每一份努力都值得被看见</p>
+    </section>
+
+    <section class="awards-section">
+        <div class="awards-grid">
+            <div class="award-card"><span class="award-card__badge">01</span><span class="award-card__icon">🎓</span><h3 class="award-card__title" data-i18n="award1">三好学生</h3><p class="award-card__hint" data-i18n="awardHint1">2024-2025 学年</p></div>
+            <div class="award-card"><span class="award-card__badge">02</span><span class="award-card__icon">📚</span><h3 class="award-card__title" data-i18n="award2">优秀班干部</h3><p class="award-card__hint" data-i18n="awardHint2">班级管理突出贡献</p></div>
+            <div class="award-card"><span class="award-card__badge">03</span><span class="award-card__icon">⚽</span><h3 class="award-card__title" data-i18n="award3">校足球赛冠军</h3><p class="award-card__hint" data-i18n="awardHint3">班级联赛季军</p></div>
+            <div class="award-card"><span class="award-card__badge">04</span><span class="award-card__icon">🏅</span><h3 class="award-card__title" data-i18n="award4">运动会短跑</h3><p class="award-card__hint" data-i18n="awardHint4">100 米第二名</p></div>
+            <div class="award-card"><span class="award-card__badge">05</span><span class="award-card__icon">🎮</span><h3 class="award-card__title" data-i18n="award5">无畏契约</h3><p class="award-card__hint" data-i18n="awardHint5">钻石段位</p></div>
+            <div class="award-card"><span class="award-card__badge">06</span><span class="award-card__icon">💯</span><h3 class="award-card__title" data-i18n="award6">数学竞赛</h3><p class="award-card__hint" data-i18n="awardHint6">校级二等奖</p></div>
+        </div>
+    </section>
+
+    <footer class="mag-footer">
+        <p>Siu &nbsp;·&nbsp; Awards Wall &nbsp;·&nbsp; 2026</p>
+    </footer>
+
+    <script>
+        const i18nData = {
+            zh: {
+                navPortfolio: '作品集', navSelfIntro: '自我介绍', navWheel: '大转盘', navAwards: '奖项墙',
+                navDino: '小恐龙',
+                logout: '退出登录',
+                heroOverline: 'Awards', heroTitle: '奖项墙', heroSub: '每一份努力都值得被看见',
+                award1: '三好学生', awardHint1: '2024-2025 学年',
+                award2: '优秀班干部', awardHint2: '班级管理突出贡献',
+                award3: '校足球赛冠军', awardHint3: '班级联赛季军',
+                award4: '运动会短跑', awardHint4: '100 米第二名',
+                award5: '无畏契约', awardHint5: '无畏战魂',
+                award6: '数学竞赛', awardHint6: '校级二等奖',
+            },
+            en: {
+                navPortfolio: 'Portfolio', navSelfIntro: 'About Me', navWheel: 'Wheel', navAwards: 'Awards',
+                navDino: 'Dino Run',
+                logout: 'Log Out',
+                heroOverline: 'Awards', heroTitle: 'Awards Wall', heroSub: 'Every effort deserves to be seen',
+                award1: 'Merit Student', awardHint1: '2024-2025',
+                award2: 'Class Leader', awardHint2: 'Outstanding Service',
+                award3: 'School Soccer Cup', awardHint3: 'Class League 3rd',
+                award4: 'Track & Field', awardHint4: '100m Runner-up',
+                award5: 'VALORANT', awardHint5: 'Fearless Valor',
+                award6: 'Math Contest', awardHint6: 'School 2nd Prize',
+            },
+        };
+        let currentLang = localStorage.getItem('lang') || 'zh';
+        function applyLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            const tb = document.getElementById('langToggle');
+            if (tb) tb.textContent = lang === 'zh' ? 'EN' : '中';
+            const data = i18nData[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (data[key] !== undefined) el.textContent = data[key];
+            });
+        }
+        const lt = document.getElementById('langToggle');
+        if (lt) lt.addEventListener('click', () => applyLang(currentLang === 'zh' ? 'en' : 'zh'));
+        applyLang(currentLang);
+    </script>
+</body>
+</html>

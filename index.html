@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>登录 · Siu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a0a;
+            font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 20px;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 20% 50%, rgba(245,87,108,0.06) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(79,172,254,0.06) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .login-card {
+            width: 420px;
+            max-width: 100%;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 28px;
+            padding: 52px 40px 44px;
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+
+        .login-card:hover {
+            transform: translateY(-2px);
+        }
+
+        /* ── Decorative top line ── */
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            border-radius: 0 0 4px 4px;
+            background: linear-gradient(90deg, #f5576c, #f093fb);
+        }
+
+        .login-mast {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-mast__logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 4px;
+            margin-bottom: 4px;
+            cursor: pointer;
+        }
+
+        .login-mast__sub {
+            font-size: 11px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            font-weight: 400;
+        }
+
+        .login-mast__issue {
+            display: inline-block;
+            margin-top: 8px;
+            font-family: 'DM Mono', monospace;
+            font-size: 10px;
+            color: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 2px 12px;
+            border-radius: 12px;
+        }
+        .login-lang {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 3px 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+        .login-lang:hover {
+            color: rgba(255,255,255,0.5);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        /* ── Form ── */
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group .input-wrap {
+            position: relative;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            color: #fff;
+            font-size: 15px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.3s, background 0.3s, box-shadow 0.3s;
+        }
+
+        .form-group input[type="password"] {
+            padding-right: 48px;
+        }
+        .form-group input[type="text"] {
+            padding-right: 48px;
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.12);
+            font-weight: 300;
+            font-size: 13px;
+        }
+
+        .form-group input:focus {
+            border-color: rgba(245,87,108,0.4);
+            background: rgba(255,255,255,0.06);
+            box-shadow: 0 0 0 3px rgba(245,87,108,0.06);
+        }
+
+        .form-group input.error {
+            border-color: #f5576c;
+            box-shadow: 0 0 0 3px rgba(245,87,108,0.1);
+            animation: shake 0.4s ease;
+        }
+
+        /* ── Eye toggle ── */
+        .eye-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            color: rgba(255,255,255,0.15);
+            padding: 4px;
+            transition: color 0.2s;
+            user-select: none;
+        }
+        .eye-toggle:hover {
+            color: rgba(255,255,255,0.4);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-6px); }
+            40% { transform: translateX(6px); }
+            60% { transform: translateX(-4px); }
+            80% { transform: translateX(4px); }
+        }
+
+        .form-error {
+            font-size: 12px;
+            color: #f5576c;
+            margin-top: 6px;
+            display: none;
+            letter-spacing: 0.5px;
+        }
+
+        .form-error.visible {
+            display: block;
+        }
+
+        /* ── Submit ── */
+        .btn-submit {
+            width: 100%;
+            padding: 16px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #f5576c, #f093fb);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 28px rgba(245,87,108,0.25);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* ── Divider ── */
+        .login-divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 28px 0 20px;
+        }
+        .login-divider::before,
+        .login-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.05);
+        }
+        .login-divider span {
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.12);
+            white-space: nowrap;
+        }
+
+        /* ── Guest ── */
+        .btn-guest {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 12px;
+            background: transparent;
+            color: rgba(255,255,255,0.3);
+            font-size: 13px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            text-align: center;
+            text-decoration: none;
+        }
+        .btn-guest:hover {
+            border-color: rgba(255,255,255,0.18);
+            color: rgba(255,255,255,0.6);
+            background: rgba(255,255,255,0.03);
+        }
+
+        /* ── Footer ── */
+        .login-footer {
+            text-align: center;
+            margin-top: 32px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.1);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 480px) {
+            .login-card {
+                padding: 40px 24px 36px;
+                border-radius: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <button class="login-lang" id="langToggle">EN</button>
+        <div class="login-mast">
+            <div class="login-mast__logo">Siu</div>
+            <div class="login-mast__sub" data-i18n="loginSub">Self Portrait</div>
+            <div class="login-mast__issue" data-i18n="loginIssue">vol.01 · 需验证</div>
+        </div>
+
+        <form id="login-form" autocomplete="off">
+            <div class="form-group">
+                <label for="username" data-i18n="usernameLabel">用户名</label>
+                <div class="input-wrap">
+                    <input
+                        id="username"
+                        type="text"
+                        placeholder="请输入用户名"
+                        autocomplete="off"
+                        data-i18n-placeholder="usernamePlaceholder"
+                    />
+                </div>
+                <p class="form-error" id="username-error"></p>
+            </div>
+
+            <div class="form-group">
+                <label for="password" data-i18n="passwordLabel">密码</label>
+                <div class="input-wrap">
+                    <input
+                        id="password"
+                        type="password"
+                        placeholder="请输入密码"
+                        autocomplete="off"
+                        data-i18n-placeholder="passwordPlaceholder"
+                    />
+                    <button class="eye-toggle" id="eye-toggle" type="button" aria-label="切换密码可见">
+                        👁️
+                    </button>
+                </div>
+                <p class="form-error" id="password-error"></p>
+            </div>
+
+            <button class="btn-submit" type="submit" data-i18n="submitBtn">进入</button>
+        </form>
+
+        <div class="login-divider">
+            <span data-i18n="divider">or</span>
+        </div>
+
+        <a class="btn-guest" href="作品集.html" data-i18n="guestBtn">🎭 游客身份浏览</a>
+
+        <div class="login-footer">Siu · Self Portrait · 2026</div>
+    </div>
+
+    <script>
+        const form = document.getElementById('login-form');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const usernameError = document.getElementById('username-error');
+        const passwordError = document.getElementById('password-error');
+
+        function showError(el, msg) {
+            el.textContent = msg;
+            el.classList.add('visible');
+        }
+
+        function clearErrors() {
+            usernameError.classList.remove('visible');
+            passwordError.classList.remove('visible');
+            usernameInput.classList.remove('error');
+            passwordInput.classList.remove('error');
+        }
+
+        function shakeInput(input) {
+            input.classList.remove('error');
+            void input.offsetWidth;
+            input.classList.add('error');
+        }
+
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            clearErrors();
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value.trim();
+
+            let hasError = false;
+
+            if (!username) {
+                showError(usernameError, '请输入用户名');
+                shakeInput(usernameInput);
+                hasError = true;
+            } else if (username !== 'Siu') {
+                showError(usernameError, '用户名不正确');
+                shakeInput(usernameInput);
+                hasError = true;
+            }
+
+            if (!password) {
+                showError(passwordError, '请输入密码');
+                shakeInput(passwordInput);
+                hasError = true;
+            } else if (password !== '123456') {
+                showError(passwordError, '密码不正确');
+                shakeInput(passwordInput);
+                hasError = true;
+            }
+
+            if (!hasError) {
+                // 成功登录：跳转到作品集
+                window.location.href = '作品集.html';
+            }
+        });
+
+        // 回车键自动提交
+        passwordInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') form.dispatchEvent(new Event('submit'));
+        });
+
+        /* ── Eye toggle ── */
+        const eyeBtn = document.getElementById('eye-toggle');
+        eyeBtn.addEventListener('click', function () {
+            const isPassword = passwordInput.type === 'password';
+            passwordInput.type = isPassword ? 'text' : 'password';
+            this.textContent = isPassword ? '🙈' : '👁️';
+        });
+
+        /* ── i18n ── */
+        const i18nData = {
+            zh: {
+                loginSub: 'Self Portrait', loginIssue: 'vol.01 · 需验证',
+                usernameLabel: '用户名', usernamePlaceholder: '请输入用户名',
+                passwordLabel: '密码', passwordPlaceholder: '请输入密码',
+                submitBtn: '进入', divider: 'or',
+                guestBtn: '🎭 游客身份浏览',
+            },
+            en: {
+                loginSub: 'Self Portrait', loginIssue: 'vol.01 · Verify',
+                usernameLabel: 'Username', usernamePlaceholder: 'Enter username',
+                passwordLabel: 'Password', passwordPlaceholder: 'Enter password',
+                submitBtn: 'Enter', divider: 'or',
+                guestBtn: '🎭 Guest Access',
+            },
+        };
+        let currentLang = localStorage.getItem('lang') || 'zh';
+        function applyLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            const tb = document.getElementById('langToggle');
+            if (tb) tb.textContent = lang === 'zh' ? 'EN' : '中';
+            const data = i18nData[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (data[key] !== undefined) el.textContent = data[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (data[key] !== undefined) el.placeholder = data[key];
+            });
+        }
+        const lt = document.getElementById('langToggle');
+        if (lt) lt.addEventListener('click', () => applyLang(currentLang === 'zh' ? 'en' : 'zh'));
+        applyLang(currentLang);
+    </script>
+</body>
+</html>

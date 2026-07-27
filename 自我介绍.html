@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SIU · 自我肖像</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+    <style>
+        /* ── Reset ── */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: #0a0a0a;
+            color: #f0f0f0;
+            font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-weight: 300;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ── Magazine nav ── */
+        .mag-nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            padding: 20px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            mix-blend-mode: difference;
+        }
+        .mag-nav__logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #fff;
+        }
+        .mag-nav__links {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+            list-style: none;
+        }
+        .mag-nav__links li a {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.35);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            cursor: default;
+        }
+        .mag-nav__links li a:hover {
+            color: rgba(255,255,255,0.7);
+        }
+        .mag-nav__links li a.active {
+            color: #fff;
+        }
+        .mag-nav__issue {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.5);
+            font-weight: 400;
+        }
+        .mag-nav__right {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+        .mag-nav__logout {
+            font-size: 10px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.25);
+            text-decoration: none;
+            padding: 6px 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .mag-nav__logout:hover {
+            color: rgba(255,255,255,0.7);
+            border-color: rgba(255,255,255,0.2);
+            background: rgba(255,255,255,0.04);
+        }
+        .lang-toggle {
+            font-size: 10px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 4px 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+        .lang-toggle:hover {
+            color: rgba(255,255,255,0.6);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* ── Hero ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 120px 48px 80px;
+            position: relative;
+            background: #0a0a0a url('素材/微信图片_20260714102711_1_63.jpg') center/cover no-repeat;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg,
+                rgba(10,10,10,0.55) 0%,
+                rgba(10,10,10,0.35) 40%,
+                rgba(10,10,10,0.85) 100%);
+            pointer-events: none;
+        }
+        .hero > * { position: relative; z-index: 1; }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 48px; right: 48px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            z-index: 1;
+        }
+        .hero__overline {
+            font-size: 11px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            color: #f5576c;
+            margin-bottom: 6px;
+            font-weight: 500;
+        }
+        .hero__uptime {
+            font-family: 'DM Mono', monospace;
+            font-size: 15px;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.15);
+            margin-bottom: 16px;
+        }
+        .hero__uptime span {
+            color: #f5576c;
+            font-size: 20px;
+            font-weight: 700;
+        }
+        .hero__uptime .label {
+            color: #4facfe;
+        }
+        .hero__name {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(80px, 14vw, 160px);
+            font-weight: 700;
+            line-height: 0.95;
+            color: #fff;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: color 0.2s;
+            user-select: none;
+        }
+        .hero__name:hover { color: #f5576c; }
+        .mag-nav__logo { cursor: pointer; }
+        .hero__sub {
+            font-size: clamp(18px, 2.5vw, 32px);
+            font-weight: 300;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 6px;
+            margin-bottom: 40px;
+        }
+        .hero__badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 24px;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 40px;
+            font-size: 13px;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.5);
+            width: fit-content;
+        }
+        .hero__badge-dot {
+            width: 6px; height: 6px;
+            border-radius: 50%;
+            background: #f5576c;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* ── Quote divider ── */
+        .pull-quote {
+            padding: 60px 48px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .pull-quote blockquote {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(22px, 3vw, 36px);
+            font-style: italic;
+            line-height: 1.5;
+            color: rgba(255,255,255,0.7);
+            border-left: 3px solid #f5576c;
+            padding-left: 36px;
+        }
+        .pull-quote cite {
+            display: block;
+            margin-top: 16px;
+            font-size: 12px;
+            font-style: normal;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.25);
+        }
+
+        /* ── Profile section ── */
+        .profile {
+            padding: 80px 48px 100px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 64px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .profile__label {
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .profile__title {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 24px;
+            line-height: 1.2;
+        }
+        .profile__text {
+            font-size: 15px;
+            color: rgba(255,255,255,0.55);
+            line-height: 1.9;
+            max-width: 460px;
+        }
+        .profile__text strong {
+            color: rgba(255,255,255,0.85);
+            font-weight: 500;
+        }
+        .profile__text p + p {
+            margin-top: 20px;
+        }
+
+        .profile__meta {
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            padding-top: 28px;
+        }
+        .meta-item {
+            border-top: 1px solid rgba(255,255,255,0.06);
+            padding-top: 24px;
+        }
+        .meta-item__num {
+            font-family: 'DM Mono', monospace;
+            font-size: 28px;
+            color: #f5576c;
+            font-weight: 400;
+        }
+        .meta-item__label {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.25);
+            margin-top: 4px;
+        }
+        .meta-item__desc {
+            font-size: 14px;
+            color: rgba(255,255,255,0.5);
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        /* ── Interests / Gallery ── */
+        .interests-section {
+            padding: 80px 48px 120px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .interests-section__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 48px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 24px;
+        }
+        .interests-section__label {
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            font-weight: 500;
+        }
+        .interests-section__count {
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: rgba(255,255,255,0.2);
+        }
+
+        .interests-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            background: rgba(255,255,255,0.04);
+        }
+        .interest-card {
+            position: relative;
+            padding: 48px 40px;
+            background: #0a0a0a;
+            transition: background 0.4s ease;
+            cursor: default;
+        }
+        .interest-card:hover {
+            background: #111;
+        }
+        .interest-card__icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+            display: block;
+        }
+        .interest-card__title {
+            font-family: 'Playfair Display', serif;
+            font-size: 26px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .interest-card__desc {
+            font-size: 14px;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.7;
+        }
+        .interest-card__tag {
+            display: inline-block;
+            margin-top: 20px;
+            font-size: 10px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #f5576c;
+            border: 1px solid rgba(245,87,108,0.25);
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+
+        /* ── Footer ── */
+        .mag-footer {
+            padding: 48px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.04);
+        }
+        .mag-footer p {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.15);
+        }
+
+
+        /* ── Cities ── */
+        .cities-section {
+            padding: 80px 0 100px;
+            max-width: 1200px;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        .cities-section__header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin: 0 48px 48px;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            padding-bottom: 24px;
+        }
+        .cities-section__label {
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            font-weight: 500;
+        }
+        .cities-section__count {
+            font-family: 'DM Mono', monospace;
+            font-size: 12px;
+            color: rgba(255,255,255,0.2);
+        }
+        .cities-scroll {
+            display: flex;
+            gap: 3px;
+            overflow-x: auto;
+            padding: 0 48px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            scroll-behavior: smooth;
+        }
+        .cities-scroll::-webkit-scrollbar { display: none; }
+
+        /* ── Flip Card ── */
+        .city-card {
+            flex: 0 0 300px;
+            min-height: 280px;
+            perspective: 1200px;
+            cursor: pointer;
+        }
+        .city-card__inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 280px;
+            transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+            transform-style: preserve-3d;
+        }
+        .city-card.is-flipped .city-card__inner {
+            transform: rotateY(180deg);
+        }
+        .city-card__front,
+        .city-card__back {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            padding: 40px 32px;
+            border: 1px solid rgba(255,255,255,0.04);
+            background: #0a0a0a;
+            border-radius: 0;
+            transition: border-color 0.3s, background 0.3s;
+            display: flex;
+            flex-direction: column;
+        }
+        .city-card__front:hover,
+        .city-card__back:hover {
+            background: #111;
+            border-color: rgba(255,255,255,0.1);
+        }
+        .city-card__back {
+            transform: rotateY(180deg);
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(145deg, #0f0c29, #1a1a3e);
+            border-color: rgba(245,87,108,0.15);
+        }
+        .city-card__back:hover {
+            background: linear-gradient(145deg, #15122e, #1f1f4a);
+            border-color: rgba(245,87,108,0.3);
+        }
+        .city-card__flag {
+            font-size: 36px;
+            display: block;
+            margin-bottom: 20px;
+        }
+        .city-card__name {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 4px;
+        }
+        .city-card__region {
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            margin-bottom: 12px;
+        }
+        .city-card__note {
+            font-size: 13px;
+            color: rgba(255,255,255,0.4);
+            line-height: 1.6;
+        }
+        .city-card__idx {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: rgba(255,255,255,0.08);
+        }
+        .city-card__flip-hint {
+            margin-top: auto;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: rgba(255,255,255,0.12);
+        }
+
+        /* ── Back face content ── */
+        .city-card__back-icon {
+            font-size: 40px;
+            margin-bottom: 16px;
+        }
+        .city-card__back-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .city-card__back-desc {
+            font-size: 13px;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.7;
+            max-width: 240px;
+        }
+        .city-card__back-label {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #f5576c;
+            border: 1px solid rgba(245,87,108,0.2);
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+        .city-card__back-close {
+            position: absolute;
+            top: 12px;
+            right: 16px;
+            font-size: 16px;
+            color: rgba(255,255,255,0.15);
+            transition: color 0.2s;
+        }
+        .city-card__back-close:hover { color: rgba(255,255,255,0.5); }
+
+        /* ── Scrollbar ── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 3px; }
+
+        /* ── Responsive ── */
+        @media (max-width: 768px) {
+            .mag-nav { padding: 18px 24px; }
+            .mag-nav__links { display: none; }
+            .hero { padding: 100px 24px 60px; }
+            .hero::after { left: 24px; right: 24px; }
+            .pull-quote { padding: 40px 24px; }
+            .pull-quote blockquote { padding-left: 20px; }
+            .profile {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                padding: 40px 24px 60px;
+            }
+            .profile__text { max-width: 100%; }
+            .interests-section { padding: 40px 24px 80px; }
+            .interests-grid { grid-template-columns: 1fr; }
+            .interest-card { padding: 32px 24px; }
+            .cities-section { padding: 40px 0 60px; }
+            .cities-section__header { margin: 0 24px 32px; }
+            .cities-scroll { padding: 0 24px; }
+            .city-card { flex: 0 0 260px; }
+            .city-card__front,
+            .city-card__back { padding: 32px 24px; }
+            .mag-footer { padding: 32px 24px; }
+        }
+    </style>
+    <style>
+        /* ── Fireworks Canvas ── */
+        #fireworks-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fireworks Canvas -->
+    <canvas id="fireworks-canvas"></canvas>
+
+    <!-- Magazine Nav -->
+    <nav class="mag-nav">
+        <span class="mag-nav__logo">Siu</span>
+        <ul class="mag-nav__links">
+            <li><a href="作品集.html" data-i18n="navHome">首页</a></li>
+            <li><a href="作品集.html" data-i18n="navPortfolio">作品集</a></li>
+            <li><a href="大转盘.html" data-i18n="navWheel">大转盘</a></li>
+            <li><a href="奖项墙.html" data-i18n="navAwards">奖项墙</a></li>
+            <li><a data-i18n="navAbout">关于</a></li>
+            <li><a data-i18n="navInterest">兴趣</a></li>
+            <li><a data-i18n="navCity">城市</a></li>
+            <li><a data-i18n="navContact">联系</a></li>
+            <li><a href="小恐龙.html" data-i18n="navDino">小恐龙</a></li>
+        </ul>
+        <div class="mag-nav__right">
+            <span class="mag-nav__issue">vol.01 · 2026</span>
+            <button class="lang-toggle" id="langToggle">EN</button>
+            <a class="mag-nav__logout" href="index.html" data-i18n="logout">退出登录</a>
+        </div>
+    </nav>
+
+    <!-- Hero -->
+    <section class="hero">
+        <div class="hero__overline" data-i18n="heroOverline">自我肖像</div>
+        <div class="hero__uptime"><span class="label">已上线</span> · <span id="uptime-days">0</span> <span class="label">天</span> &nbsp;·&nbsp; <span id="live-clock"></span></div>
+        <h1 class="hero__name">Siu</h1>
+        <p class="hero__sub" data-i18n="heroSub">中学生 · 足球 · 游戏</p>
+        <div class="hero__badge">
+            <span class="hero__badge-dot"></span>
+            TEEN · CHINA
+        </div>
+    </section>
+
+    <!-- Pull Quote -->
+    <div class="pull-quote">
+        <blockquote>
+            "波斯湾的故事讲完了，四年之后，让我们相约在洛基山、尼亚加拉瀑布、尤卡坦半岛，让我们一起去玛雅文明曾经存在过的地方。观众朋友们，四年之后，让我们在美加墨世界杯再见！"
+            <cite>—— Siu</cite>
+        </blockquote>
+    </div>
+
+    <!-- Pull Quote 2 -->
+    <div class="pull-quote">
+        <blockquote>
+            "请不要相信，胜利就像山坡上的蒲公英一样唾手可得；但请相信，世上总有一些美好，值得我们全力以赴，哪怕粉身碎骨。"
+            <cite>—— Siu</cite>
+        </blockquote>
+    </div>
+
+    <!-- Profile -->
+    <section class="profile">
+        <div>
+            <p class="profile__label" data-i18n="profileLabel">About</p>
+            <h2 class="profile__title" data-i18n="profileTitle">一名中学生<br />的自我独白</h2>
+            <div class="profile__text">
+                <p>你好，我是 <strong>Siu</strong>。一名普通又不太普通的中学生。</p>
+                <p>
+                    我深信，青春不是一段年龄，而是一种状态。球场上的奔驰、屏幕前的专注、
+                    课堂上的思考，都是我生活的切片，每一面都真实，每一面都值得被记录。
+                </p>
+                <p>
+                    这个页面就是我的缩影——<strong>不追求完美，只追求真实</strong>。
+                </p>
+            </div>
+        </div>
+        <div class="profile__meta">
+            <div class="meta-item">
+                <div class="meta-item__num">⚽</div>
+                <div class="meta-item__label" data-i18n="metaSport">最喜欢的运动</div>
+
+                <div class="meta-item__desc">绿茵场上的奔跑，是自由最美的形状。</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-item__num">🎮</div>
+                <div class="meta-item__label" data-i18n="metaHobby">最喜欢的消遣</div>
+
+                <div class="meta-item__desc">虚拟世界里探索、竞技、创造，乐趣无穷。</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-item__num">📚</div>
+                <div class="meta-item__label" data-i18n="metaExplore">还在探索中</div>
+                <div class="meta-item__desc">学习与成长，永远在路上。</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interests Gallery -->
+    <section class="interests-section">
+        <div class="interests-section__header">
+            <span class="interests-section__label" data-i18n="interestsLabel">Interests · 兴趣</span>
+            <span class="interests-section__count" data-i18n="interestsCount">02 items</span>
+        </div>
+        <div class="interests-grid">
+            <div class="interest-card">
+                <span class="interest-card__icon">⚽</span>
+                <h3 class="interest-card__title">踢足球</h3>
+                <p class="interest-card__desc">
+                    从小学开始就爱上了足球。喜欢在球场上和队友配合的感觉，
+                    也喜欢进球那一瞬间的欢呼。C罗是我最喜欢的球员。
+                </p>
+                <span class="interest-card__tag">Football</span>
+            </div>
+            <div class="interest-card">
+                <span class="interest-card__icon">🎮</span>
+                <h3 class="interest-card__title">打游戏</h3>
+                <p class="interest-card__desc">
+                    游戏是另一种冒险。无论是策略对决还是开放世界探索，
+                    都能让我沉浸其中，体验到不同于现实的精彩。
+                </p>
+                <span class="interest-card__tag">Gaming</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cities -->
+    <section class="cities-section">
+        <div class="cities-section__header">
+            <span class="cities-section__label" data-i18n="citiesLabel">Cities · 喜欢的城市</span>
+            <span class="cities-section__count" data-i18n="citiesCount">05 places</span>
+        </div>
+        <div class="cities-scroll">
+            <div class="city-card" data-index="0">
+                <div class="city-card__inner">
+                    <div class="city-card__front">
+                        <span class="city-card__flag">🇵🇹</span>
+                        <h3 class="city-card__name">马德拉群岛</h3>
+                        <p class="city-card__region">Madeira · 葡萄牙</p>
+                        <p class="city-card__note">C罗的故乡，大西洋上的明珠。</p>
+                        <span class="city-card__idx">01</span>
+                        <span class="city-card__flip-hint">↻ 点击翻转</span>
+                    </div>
+                    <div class="city-card__back">
+                        <span class="city-card__back-close">✕</span>
+                        <span class="city-card__back-icon">🏝️</span>
+                        <h4 class="city-card__back-title">马德拉群岛</h4>
+                        <p class="city-card__back-desc" data-i18n="cityDesc0">
+                            位于大西洋的葡萄牙火山群岛，四季如春，拥有壮丽的悬崖海岸线和月桂树林。C罗从这里走向世界，而我想去追寻那份自由与辽阔。
+                        </p>
+                        <span class="city-card__back-label">Madeira</span>
+                    </div>
+                </div>
+            </div>
+            <div class="city-card" data-index="1">
+                <div class="city-card__inner">
+                    <div class="city-card__front">
+                        <span class="city-card__flag">🇵🇹</span>
+                        <h3 class="city-card__name">里斯本</h3>
+                        <p class="city-card__region">Lisbon · 葡萄牙</p>
+                        <p class="city-card__note">七丘之城，蛋挞与海风的完美邂逅。</p>
+                        <span class="city-card__idx">02</span>
+                        <span class="city-card__flip-hint">↻ 点击翻转</span>
+                    </div>
+                    <div class="city-card__back">
+                        <span class="city-card__back-close">✕</span>
+                        <span class="city-card__back-icon">🥧</span>
+                        <h4 class="city-card__back-title">里斯本</h4>
+                        <p class="city-card__back-desc" data-i18n="cityDesc1">
+                            葡萄牙首都，坐落在七座山丘之上。电车穿行在老城小巷间，贝伦蛋挞店飘出肉桂香气，特茹河畔的黄昏美得像一首诗。
+                        </p>
+                        <span class="city-card__back-label">Lisbon</span>
+                    </div>
+                </div>
+            </div>
+            <div class="city-card" data-index="2">
+                <div class="city-card__inner">
+                    <div class="city-card__front">
+                        <span class="city-card__flag">🇪🇸</span>
+                        <h3 class="city-card__name">马德里</h3>
+                        <p class="city-card__region">Madrid · 西班牙</p>
+                        <p class="city-card__note">阳光、艺术与足球交织的热情之都。</p>
+                        <span class="city-card__idx">03</span>
+                        <span class="city-card__flip-hint">↻ 点击翻转</span>
+                    </div>
+                    <div class="city-card__back">
+                        <span class="city-card__back-close">✕</span>
+                        <span class="city-card__back-icon">☀️</span>
+                        <h4 class="city-card__back-title">马德里</h4>
+                        <p class="city-card__back-desc" data-i18n="cityDesc2">
+                            西班牙的心脏，太阳门广场零公里起点。普拉多博物馆珍藏传世名作，伯纳乌球场回荡着万千欢呼，这座城市永远热情似火。
+                        </p>
+                        <span class="city-card__back-label">Madrid</span>
+                    </div>
+                </div>
+            </div>
+            <div class="city-card" data-index="3">
+                <div class="city-card__inner">
+                    <div class="city-card__front">
+                        <span class="city-card__flag">🇨🇳</span>
+                        <h3 class="city-card__name">广州</h3>
+                        <p class="city-card__region">Guangzhou · 中国</p>
+                        <p class="city-card__note">美食之都，烟火气与摩登并存。</p>
+                        <span class="city-card__idx">04</span>
+                        <span class="city-card__flip-hint">↻ 点击翻转</span>
+                    </div>
+                    <div class="city-card__back">
+                        <span class="city-card__back-close">✕</span>
+                        <span class="city-card__back-icon">🥟</span>
+                        <h4 class="city-card__back-title">广州</h4>
+                        <p class="city-card__back-desc" data-i18n="cityDesc3">
+                            珠江畔的千年商都，早茶文化闻名天下。从沙面到广州塔，古老骑楼与现代天际线交相辉映，舌尖上的美味让人流连忘返。
+                        </p>
+                        <span class="city-card__back-label">Guangzhou</span>
+                    </div>
+                </div>
+            </div>
+            <div class="city-card" data-index="4">
+                <div class="city-card__inner">
+                    <div class="city-card__front">
+                        <span class="city-card__flag">🇬🇧</span>
+                        <h3 class="city-card__name">富勒姆路</h3>
+                        <p class="city-card__region">Fulham Road · 伦敦</p>
+                        <p class="city-card__note">伦敦的经典街区，切尔西的脉搏。</p>
+                        <span class="city-card__idx">05</span>
+                        <span class="city-card__flip-hint">↻ 点击翻转</span>
+                    </div>
+                    <div class="city-card__back">
+                        <span class="city-card__back-close">✕</span>
+                        <span class="city-card__back-icon">🏟️</span>
+                        <h4 class="city-card__back-title">富勒姆路</h4>
+                        <p class="city-card__back-desc" data-i18n="cityDesc4">
+                            伦敦西区一条传奇之路，斯坦福桥球场坐落于此。沿途维多利亚建筑、古董店与咖啡馆林立，承载着足球与英伦生活的最佳记忆。
+                        </p>
+                        <span class="city-card__back-label">Fulham Road</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="mag-footer">
+        <p>Siu &nbsp;·&nbsp; Self Portrait &nbsp;·&nbsp; 2026</p>
+    </footer>
+
+    <script>
+        const canvas = document.getElementById('fireworks-canvas');
+        const ctx = canvas.getContext('2d');
+        let W, H;
+
+        function resize() {
+            W = canvas.width = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        /* ── Particle ── */
+        const COLORS = ['#f5576c', '#f093fb', '#4facfe', '#43e97b', '#fa709a', '#fee140', '#a18cd1', '#ffecd2'];
+
+        class Particle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8 + 4;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.gravity = 0.12;
+                this.friction = 0.97;
+                this.alpha = 1;
+                this.decay = Math.random() * 0.025 + 0.015;
+                this.size = Math.random() * 5 + 2;
+                this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+            }
+
+            update() {
+                this.vx *= this.friction;
+                this.vy *= this.friction;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.alpha -= this.decay;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = Math.max(this.alpha, 0);
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        let particles = [];
+        let animId = null;
+
+        function burst(x, y, count = 120) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new Particle(x, y));
+            }
+            if (!animId) animId = requestAnimationFrame(loop);
+        }
+
+        function loop() {
+            ctx.clearRect(0, 0, W, H);
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.update();
+                p.draw();
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+            if (particles.length === 0) {
+                cancelAnimationFrame(animId);
+                animId = null;
+                ctx.clearRect(0, 0, W, H);
+                return;
+            }
+            animId = requestAnimationFrame(loop);
+        }
+
+        /* ── Click handlers ── */
+        function handleClick(e) {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const cx = rect.left + rect.width / 2;
+            const cy = rect.top + rect.height / 2;
+            burst(cx, cy);
+        }
+
+        document.querySelectorAll('.hero__name, .mag-nav__logo').forEach(el => {
+            el.addEventListener('click', handleClick);
+        });
+
+        /* ── Site Uptime & Clock ── */
+        (function () {
+            const start = new Date(2026, 6, 13); // 2026-07-13, month is 0-indexed
+            const uptimeEl = document.getElementById('uptime-days');
+            const clockEl = document.getElementById('live-clock');
+
+            function pad(n) { return String(n).padStart(2, '0'); }
+
+            function tick() {
+                const now = new Date();
+                const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+                uptimeEl.textContent = diff >= 0 ? diff : 0;
+
+                const y = now.getFullYear();
+                const m = pad(now.getMonth() + 1);
+                const d = pad(now.getDate());
+                const h = pad(now.getHours());
+                const min = pad(now.getMinutes());
+                const s = pad(now.getSeconds());
+                clockEl.textContent = y + '.' + m + '.' + d + ' ' + h + ':' + min + ':' + s;
+            }
+
+            tick();
+            setInterval(tick, 1000);
+        })();
+
+        /* ── Flip City Cards ── */
+        document.querySelectorAll('.city-card').forEach(card => {
+            card.addEventListener('click', e => {
+                // 点了关闭按钮 → 翻回正面
+                if (e.target.closest('.city-card__back-close')) {
+                    card.classList.remove('is-flipped');
+                    return;
+                }
+                // 否则切换翻转
+                card.classList.toggle('is-flipped');
+            });
+        });
+
+        /* ── i18n ── */
+        const i18nData = {
+            zh: {
+                navHome: '首页', navPortfolio: '作品集', navWheel: '大转盘', navAwards: '奖项墙',
+                navAbout: '关于', navInterest: '兴趣', navCity: '城市', navContact: '联系', navDino: '小恐龙',
+                logout: '退出登录',
+                heroOverline: '自我肖像', heroSub: '中学生 · 足球 · 游戏',
+                uptimeLabel: '已上线', uptimeDay: '天',
+                profileLabel: 'About', profileTitle: '一名中学生\n的自我独白',
+                metaSport: '最喜欢的运动', metaHobby: '最喜欢的消遣', metaExplore: '还在探索中',
+                interestsLabel: 'Interests · 兴趣', interestsCount: '02 items',
+                citiesLabel: 'Cities · 喜欢的城市', citiesCount: '05 places',
+                cityDesc0: '位于大西洋的葡萄牙火山群岛，四季如春，拥有壮丽的悬崖海岸线和月桂树林。C罗从这里走向世界，而我想去追寻那份自由与辽阔。',
+                cityDesc1: '葡萄牙首都，坐落在七座山丘之上。电车穿行在老城小巷间，贝伦蛋挞店飘出肉桂香气，特茹河畔的黄昏美得像一首诗。',
+                cityDesc2: '西班牙的心脏，太阳门广场零公里起点。普拉多博物馆珍藏传世名作，伯纳乌球场回荡着万千欢呼，这座城市永远热情似火。',
+                cityDesc3: '珠江畔的千年商都，早茶文化闻名天下。从沙面到广州塔，古老骑楼与现代天际线交相辉映，舌尖上的美味让人流连忘返。',
+                cityDesc4: '伦敦西区一条传奇之路，斯坦福桥球场坐落于此。沿途维多利亚建筑、古董店与咖啡馆林立，承载着足球与英伦生活的最佳记忆。',
+            },
+            en: {
+                navHome: 'Home', navPortfolio: 'Portfolio', navWheel: 'Wheel', navAwards: 'Awards',
+                navAbout: 'About', navInterest: 'Interests', navCity: 'Cities', navContact: 'Contact', navDino: 'Dino Run',
+                logout: 'Log Out',
+                heroOverline: 'Self Portrait', heroSub: 'Student · Football · Gaming',
+                uptimeLabel: 'Online', uptimeDay: 'day(s)',
+                profileLabel: 'About', profileTitle: 'A Student\nSelf Monologue',
+                metaSport: 'Favorite Sport', metaHobby: 'Favorite Pastime', metaExplore: 'Still Exploring',
+                interestsLabel: 'Interests · Hobbies', interestsCount: '02 items',
+                citiesLabel: 'Cities · Favorites', citiesCount: '05 places',
+                cityDesc0: 'A Portuguese volcanic archipelago in the Atlantic, with spring-like weather year-round, stunning cliff coastlines and laurel forests. Ronaldo went from here to the world, and I want to pursue that same freedom.',
+                cityDesc1: 'The capital of Portugal, built on seven hills. Trams wind through old-town alleys, the scent of cinnamon wafts from Belém pastry shops, and the Tagus River sunset feels like a poem.',
+                cityDesc2: 'The heart of Spain, starting point of Kilómetro Cero at Puerta del Sol. The Prado Museum holds masterpieces, the Bernabéu echoes with roars — this city is forever passionate.',
+                cityDesc3: 'A millennia-old trading port on the Pearl River, famous worldwide for dim sum. From Shamian to the Canton Tower, century-old arcades meet futuristic skylines, and the food is unforgettable.',
+                cityDesc4: 'A legendary road in West London, home to Stamford Bridge. Lined with Victorian architecture, antique shops and cafés, it carries the best memories of football and British life.',
+            },
+        };
+        let currentLang = localStorage.getItem('lang') || 'zh';
+        function applyLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            const tb = document.getElementById('langToggle');
+            if (tb) tb.textContent = lang === 'zh' ? 'EN' : '中';
+            const data = i18nData[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (data[key] !== undefined) el.innerHTML = data[key].replace(/\\n/g, '<br>');
+            });
+            document.querySelectorAll('.label').forEach(el => {
+                if (el.textContent === '已上线' || el.textContent === 'Online') el.textContent = data.uptimeLabel;
+                if (el.textContent === '天' || el.textContent === 'day(s)') el.textContent = data.uptimeDay;
+            });
+        }
+        const lt = document.getElementById('langToggle');
+        if (lt) lt.addEventListener('click', () => applyLang(currentLang === 'zh' ? 'en' : 'zh'));
+        applyLang(currentLang);
+    </script>
+
+</body>
+</html>

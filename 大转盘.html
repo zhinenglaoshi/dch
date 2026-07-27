@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>大转盘 · Siu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a0a;
+            font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 20px;
+        }
+        .mag-nav {
+            position: fixed; top: 0; left: 0; right: 0;
+            padding: 20px 48px;
+            display: flex; justify-content: space-between; align-items: center;
+            z-index: 100; mix-blend-mode: difference;
+        }
+        .mag-nav__logo {
+            font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700;
+            letter-spacing: 4px; text-transform: uppercase; color: #fff; text-decoration: none;
+        }
+        .mag-nav__links { display: flex; align-items: center; gap: 28px; list-style: none; }
+        .mag-nav__links li a {
+            font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+            color: rgba(255,255,255,0.35); text-decoration: none; transition: color 0.3s ease;
+        }
+        .mag-nav__links li a:hover { color: rgba(255,255,255,0.7); }
+        .mag-nav__links li a.active { color: #fff; }
+        .mag-nav__right { display: flex; align-items: center; gap: 24px; }
+        .mag-nav__issue { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+        .lang-toggle {
+            font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+            color: rgba(255,255,255,0.2); background: transparent;
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+            padding: 4px 12px; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif; white-space: nowrap;
+        }
+        .lang-toggle:hover { color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.2); }
+
+        .wheel-section { text-align: center; margin-top: 60px; }
+        .title-row {
+            display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 4px;
+        }
+        .wheel-section__title {
+            font-family: 'Playfair Display', serif; font-size: 36px; font-weight: 700; color: #fff;
+        }
+        .btn-toggle {
+            font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase;
+            color: rgba(255,255,255,0.2); background: transparent;
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+            padding: 6px 16px; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif; white-space: nowrap;
+        }
+        .btn-toggle:hover {
+            color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.2);
+        }
+        .wheel-section__sub {
+            font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.2); margin-bottom: 40px;
+        }
+        .wheel-container { position: relative; display: inline-block; }
+        canvas { display: block; border-radius: 50%; box-shadow: 0 0 60px rgba(245,87,108,0.08), 0 0 120px rgba(245,87,108,0.04); }
+
+        .pointer {
+            position: absolute; top: -18px; left: 50%; transform: translateX(-50%); z-index: 10;
+            width: 0; height: 0;
+            border-left: 18px solid transparent; border-right: 18px solid transparent;
+            border-top: 30px solid #f5576c; filter: drop-shadow(0 4px 12px rgba(245,87,108,0.4));
+        }
+
+        .btn-spin {
+            display: inline-block; margin-top: 36px; padding: 16px 48px; border: none; border-radius: 40px;
+            background: linear-gradient(135deg, #f5576c, #f093fb); color: #fff;
+            font-size: 14px; font-weight: 600; letter-spacing: 2px; cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s; font-family: 'Inter', sans-serif;
+        }
+        .btn-spin:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(245,87,108,0.3); }
+        .btn-spin:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+        .result-box {
+            margin-top: 24px; min-height: 40px; font-size: 18px; color: rgba(255,255,255,0.5); letter-spacing: 1px;
+        }
+        .result-box strong { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: #fff; }
+
+        /* ── Custom Panel ── */
+        .custom-panel {
+            display: none;
+            margin-top: 28px;
+            max-width: 400px;
+            width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .custom-panel.visible { display: block; }
+        .custom-panel__row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .custom-panel__input {
+            flex: 1;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        .custom-panel__input:focus {
+            border-color: rgba(245,87,108,0.4);
+        }
+        .custom-panel__input::placeholder {
+            color: rgba(255,255,255,0.12);
+        }
+        .custom-panel__add {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #f5576c, #f093fb);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+        }
+        .custom-panel__add:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 16px rgba(245,87,108,0.25);
+        }
+        .custom-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 36px;
+            padding: 8px;
+            border: 1px dashed rgba(255,255,255,0.06);
+            border-radius: 10px;
+        }
+        .custom-list__item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(255,255,255,0.06);
+            border-radius: 20px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+        }
+        .custom-list__del {
+            width: 16px; height: 16px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.08);
+            color: rgba(255,255,255,0.3);
+            font-size: 10px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s, color 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+        .custom-list__del:hover {
+            background: #f5576c;
+            color: #fff;
+        }
+        .custom-list__empty {
+            width: 100%;
+            font-size: 12px;
+            color: rgba(255,255,255,0.1);
+            text-align: center;
+            padding: 8px 0;
+            letter-spacing: 1px;
+        }
+
+        .mag-footer {
+            position: fixed; bottom: 0; left: 0; right: 0; padding: 24px; text-align: center;
+            font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.08);
+        }
+
+        @media (max-width: 600px) {
+            .mag-nav { padding: 18px 24px; }
+            .mag-nav__links { display: none; }
+            .wheel-section__title { font-size: 28px; }
+            .btn-toggle { font-size: 9px; padding: 4px 12px; }
+            canvas { width: 300px; height: 300px; }
+            .btn-spin { padding: 14px 36px; }
+            .custom-panel { padding: 0 12px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="mag-nav">
+        <a class="mag-nav__logo" href="作品集.html">Siu</a>
+        <ul class="mag-nav__links">
+            <li><a href="作品集.html" data-i18n="navPortfolio">作品集</a></li>
+            <li><a href="自我介绍.html" data-i18n="navSelfIntro">自我介绍</a></li>
+            <li><a href="奖项墙.html" data-i18n="navAwards">奖项墙</a></li>
+            <li><a class="active" data-i18n="navWheel">大转盘</a></li>
+            <li><a href="小恐龙.html" data-i18n="navDino">小恐龙</a></li>
+        </ul>
+        <div class="mag-nav__right">
+            <span class="mag-nav__issue">vol.01 · 2026</span>
+            <button class="lang-toggle" id="langToggle">EN</button>
+        </div>
+    </nav>
+
+    <section class="wheel-section">
+        <div class="title-row">
+            <h1 class="wheel-section__title" data-i18n="wheelTitle">🎡 大转盘</h1>
+            <button class="btn-toggle" id="toggleBtn" data-i18n="toggleBtn">切换</button>
+        </div>
+        <p class="wheel-section__sub" id="categorySub">今天吃点什么呢？</p>
+
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+        </div>
+
+        <button class="btn-spin" id="spinBtn" data-i18n="spinBtn">转一转</button>
+        <div class="result-box" id="resultBox" data-i18n="resultHint">点击「转一转」试试手气</div>
+
+        <!-- Custom Panel -->
+        <div class="custom-panel" id="customPanel">
+            <div class="custom-panel__row">
+                <input class="custom-panel__input" id="customInput" placeholder="输入选项，例如：火锅" maxlength="20" />
+                <button class="custom-panel__add" id="customAddBtn">添加</button>
+            </div>
+            <div class="custom-list" id="customList">
+                <div class="custom-list__empty">添加至少 2 个选项即可自定义转盘</div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="mag-footer">Siu · Wheel of Fortune · 2026</footer>
+
+    <script>
+        const canvas = document.getElementById('wheelCanvas');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const resultBox = document.getElementById('resultBox');
+
+        const categories = [
+            {
+                name: '美食',
+                sub: '今天吃点什么呢？',
+                segments: [
+                    { label: '🍕 披萨',  color: '#f5576c' },
+                    { label: '🍣 寿司',  color: '#f093fb' },
+                    { label: '🍜 拉面',  color: '#4facfe' },
+                    { label: '🥩 牛排',  color: '#43e97b' },
+                    { label: '🍰 蛋糕',  color: '#fee140' },
+                    { label: '🌮 卷饼',  color: '#fa709a' },
+                ],
+            },
+            {
+                name: '运动',
+                sub: '今天做什么运动？',
+                segments: [
+                    { label: '⚽ 足球',  color: '#f5576c' },
+                    { label: '🏀 篮球',  color: '#f093fb' },
+                    { label: '🎾 网球',  color: '#4facfe' },
+                    { label: '🏊 游泳',  color: '#43e97b' },
+                    { label: '🏃 跑步',  color: '#fee140' },
+                    { label: '🚴 骑行',  color: '#fa709a' },
+                ],
+            },
+            {
+                name: '游戏',
+                sub: '今天玩什么游戏？',
+                segments: [
+                    { label: '🎯 无畏契约', color: '#f5576c' },
+                    { label: '🔫 暗区突围', color: '#f093fb' },
+                    { label: '⚔️ 三角洲',   color: '#4facfe' },
+                    { label: '🏰 原神',     color: '#43e97b' },
+                    { label: '🚗 GTA',      color: '#fee140' },
+                    { label: '🎮 随便',     color: '#fa709a' },
+                ],
+            },
+            {
+                name: '球星',
+                sub: '谁是你的 GOAT？',
+                segments: [
+                    { label: '🇵🇹 C罗',      color: '#f5576c' },
+                    { label: '🇦🇷 梅西',      color: '#f093fb' },
+                    { label: '🇵🇹 若塔',      color: '#4facfe' },
+                    { label: '🇭🇷 莫德里奇', color: '#43e97b' },
+                    { label: '🇧🇷 内马尔',    color: '#fee140' },
+                    { label: '🇫🇷 姆巴佩',    color: '#fa709a' },
+                ],
+            },
+            {
+                name: '自定义',
+                sub: '输入你自己的选项',
+                custom: true,
+                segments: [
+                    { label: '🎲 选项1', color: '#4facfe' },
+                    { label: '🎲 选项2', color: '#6c5ce7' },
+                ],
+            },
+        ];
+
+        let currentCategory = 0;
+        let segments = categories[currentCategory].segments;
+
+        const radius = 200;
+
+        let currentAngle = 0;
+        let spinning = false;
+
+        function drawWheel(rotation) {
+            const n = segments.length;
+            const a = (Math.PI * 2) / n;
+            ctx.clearRect(0, 0, 400, 400);
+            for (let i = 0; i < n; i++) {
+                const start = rotation + i * a;
+                const end = start + a;
+
+                ctx.beginPath();
+                ctx.moveTo(200, 200);
+                ctx.arc(200, 200, radius, start, end);
+                ctx.closePath();
+                ctx.fillStyle = segments[i].color;
+                ctx.fill();
+
+                ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(200, 200);
+                ctx.rotate(start + a / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 15px "Inter", sans-serif';
+                ctx.shadowColor = 'rgba(0,0,0,0.3)';
+                ctx.shadowBlur = 4;
+                ctx.fillText(segments[i].label, radius - 18, 5);
+                ctx.restore();
+            }
+
+            ctx.beginPath();
+            ctx.arc(200, 200, 28, 0, Math.PI * 2);
+            ctx.fillStyle = '#0a0a0a';
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = 'rgba(255,255,255,0.4)';
+            ctx.font = '11px "Inter", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('GO', 200, 200);
+        }
+
+        function getResult(rotation) {
+            const n = segments.length;
+            const a = (Math.PI * 2) / n;
+            const normalized = ((rotation % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+            const pointerAngle = (Math.PI * 3) / 2;
+            let diff = (pointerAngle - normalized + Math.PI * 2) % (Math.PI * 2);
+            const idx = Math.floor(diff / a) % n;
+            return segments[idx];
+        }
+
+        drawWheel(0);
+
+        /* ── Toggle Category ── */
+        const toggleBtn = document.getElementById('toggleBtn');
+        const categorySub = document.getElementById('categorySub');
+        const customPanel = document.getElementById('customPanel');
+
+        function rebuildWheel() {
+            segments = categories[currentCategory].segments;
+            categorySub.textContent = categories[currentCategory].sub;
+            currentAngle = 0;
+            drawWheel(0);
+        }
+
+        function applyCustomSegments() {
+            const items = customList.querySelectorAll('.custom-list__item');
+            const labels = [];
+            items.forEach(item => {
+                const text = item.querySelector('span').textContent;
+                if (text) labels.push(text);
+            });
+            const colorPalette = ['#4facfe','#6c5ce7','#a18cd1','#5b86e5','#36d1dc','#7f7fd5','#4facfe','#667eea'];
+            if (labels.length < 2) {
+                categories[currentCategory].segments = [
+                    { label: '🎲 选项1', color: '#4facfe' },
+                    { label: '🎲 选项2', color: '#6c5ce7' },
+                ];
+            } else {
+                categories[currentCategory].segments = labels.map((label, i) => ({
+                    label: label,
+                    color: colorPalette[i % colorPalette.length],
+                }));
+            }
+            rebuildWheel();
+        }
+
+        toggleBtn.addEventListener('click', function () {
+            if (spinning) return;
+            currentCategory = (currentCategory + 1) % categories.length;
+            if (categories[currentCategory].custom) {
+                customPanel.classList.add('visible');
+                renderCustomList();
+                applyCustomSegments();
+            } else {
+                customPanel.classList.remove('visible');
+                rebuildWheel();
+            }
+            resultBox.innerHTML = '已切换：<strong>' + categories[currentCategory].name + '</strong>';
+        });
+
+        /* ── Custom List ── */
+        const customInput = document.getElementById('customInput');
+        const customAddBtn = document.getElementById('customAddBtn');
+        const customList = document.getElementById('customList');
+
+        function renderCustomList() {
+            const items = customList.querySelectorAll('.custom-list__item');
+            const labels = [];
+            items.forEach(item => {
+                const text = item.querySelector('span').textContent;
+                if (text) labels.push(text);
+            });
+
+            if (labels.length === 0) {
+                customList.innerHTML = '<div class="custom-list__empty">添加至少 2 个选项即可自定义转盘</div>';
+                return;
+            }
+
+            customList.innerHTML = '';
+            labels.forEach(label => {
+                const div = document.createElement('div');
+                div.className = 'custom-list__item';
+                div.innerHTML = '<span>' + label + '</span><button class="custom-list__del">✕</button>';
+                div.querySelector('.custom-list__del').addEventListener('click', function () {
+                    div.remove();
+                    applyCustomSegments();
+                    renderCustomList();
+                });
+                customList.appendChild(div);
+            });
+        }
+
+        function addCustomItem() {
+            const val = customInput.value.trim();
+            if (!val) return;
+            const existing = customList.querySelectorAll('.custom-list__item span');
+            for (let e of existing) {
+                if (e.textContent === val) return;
+            }
+
+            const div = document.createElement('div');
+            div.className = 'custom-list__item';
+            div.innerHTML = '<span>' + val + '</span><button class="custom-list__del">✕</button>';
+            div.querySelector('.custom-list__del').addEventListener('click', function () {
+                div.remove();
+                applyCustomSegments();
+                renderCustomList();
+            });
+            customList.appendChild(div);
+            customInput.value = '';
+            customInput.focus();
+            applyCustomSegments();
+        }
+
+        customAddBtn.addEventListener('click', addCustomItem);
+        customInput.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') addCustomItem();
+        });
+
+        spinBtn.addEventListener('click', function () {
+            if (spinning) return;
+            spinning = true;
+            spinBtn.disabled = true;
+            resultBox.innerHTML = '🎡 转起来...';
+
+            const spinDuration = 3000 + Math.random() * 2000;
+            const spinAngle = Math.PI * 2 * (5 + Math.floor(Math.random() * 8));
+            const startAngle = currentAngle;
+            const targetAngle = startAngle + spinAngle;
+            const startTime = performance.now();
+
+            function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+            function animate(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinDuration, 1);
+                const eased = easeOutCubic(progress);
+                currentAngle = startAngle + spinAngle * eased;
+                drawWheel(currentAngle);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    currentAngle = targetAngle;
+                    drawWheel(currentAngle);
+                    const result = getResult(currentAngle);
+                    resultBox.innerHTML = '🎉 结果是 <strong>' + result.label + '</strong>';
+                    spinning = false;
+                    spinBtn.disabled = false;
+                }
+            }
+            requestAnimationFrame(animate);
+        });
+
+        /* ── i18n ── */
+        const i18nData = {
+            zh: {
+                navPortfolio: '作品集', navSelfIntro: '自我介绍', navWheel: '大转盘', navAwards: '奖项墙',
+                navDino: '小恐龙',
+                wheelTitle: '🎡 大转盘', toggleBtn: '切换', spinBtn: '转一转',
+                resultHint: '点击「转一转」试试手气',
+            },
+            en: {
+                navPortfolio: 'Portfolio', navSelfIntro: 'About Me', navWheel: 'Wheel', navAwards: 'Awards',
+                navDino: 'Dino Run',
+                wheelTitle: '🎡 Lucky Wheel', toggleBtn: 'Switch', spinBtn: 'Spin',
+                resultHint: 'Click "Spin" to try your luck',
+            },
+        };
+        let currentLang = localStorage.getItem('lang') || 'zh';
+        function applyLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            const tb = document.getElementById('langToggle');
+            if (tb) tb.textContent = lang === 'zh' ? 'EN' : '中';
+            const data = i18nData[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (data[key] !== undefined) el.textContent = data[key];
+            });
+        }
+        const lt = document.getElementById('langToggle');
+        if (lt) lt.addEventListener('click', () => applyLang(currentLang === 'zh' ? 'en' : 'zh'));
+        applyLang(currentLang);
+    </script>
+</body>
+</html>

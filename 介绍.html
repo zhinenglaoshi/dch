@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>介绍 · Siu</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0a;
+            color: #f0f0f0;
+            font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            font-weight: 300;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            -webkit-font-smoothing: antialiased;
+        }
+        .card {
+            max-width: 600px;
+            width: 100%;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 28px;
+            padding: 52px 44px 44px;
+            position: relative;
+            text-align: center;
+        }
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            border-radius: 0 0 4px 4px;
+            background: linear-gradient(90deg, #f5576c, #f093fb);
+        }
+        .card__icon {
+            font-size: 56px;
+            margin-bottom: 16px;
+            display: block;
+        }
+        .card__category {
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(255,255,255,0.2);
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .card__title {
+            font-family: 'Playfair Display', serif;
+            font-size: 36px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 6px;
+        }
+        .card__sub {
+            font-size: 13px;
+            color: rgba(255,255,255,0.25);
+            letter-spacing: 2px;
+            margin-bottom: 28px;
+        }
+        .card__desc {
+            font-size: 15px;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.9;
+            text-align: left;
+            max-width: 460px;
+            margin: 0 auto;
+        }
+        .card__desc p { margin-bottom: 16px; }
+        .card__desc strong { color: rgba(255,255,255,0.8); font-weight: 500; }
+        .card__back {
+            display: inline-block;
+            margin-top: 32px;
+            padding: 12px 32px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 30px;
+            color: rgba(255,255,255,0.25);
+            text-decoration: none;
+            font-size: 12px;
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+        .card__back:hover {
+            color: rgba(255,255,255,0.6);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .card__not-found {
+            font-size: 16px;
+            color: rgba(255,255,255,0.3);
+        }
+        @media (max-width: 600px) {
+            .card { padding: 36px 24px 32px; }
+            .card__title { font-size: 28px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="card" id="contentCard">
+        <span class="card__icon" id="itemIcon">🎵</span>
+        <button class="login-lang" id="langToggle" style="position:absolute;top:16px;right:20px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,0.2);background:transparent;border:1px solid rgba(255,255,255,0.06);border-radius:16px;padding:3px 10px;cursor:pointer;transition:all 0.3s ease;font-family:'Inter',sans-serif;">EN</button>
+        <div class="card__category" id="itemCategory">——</div>
+        <h1 class="card__title" id="itemTitle">加载中</h1>
+        <div class="card__sub" id="itemSub">——</div>
+        <div class="card__desc" id="itemDesc"><p>内容加载中...</p></div>
+        <a class="card__back" href="javascript:history.back()" data-i18n="backBtn">← 返回</a>
+    </div>
+
+    <script>
+        const dataZh = {
+            '十面埋伏': {
+                icon: '🎵', category: '歌曲', sub: '陈奕迅',
+                desc: '《十面埋伏》是陈奕迅演唱的一首经典粤语歌曲，收录于2003年专辑《Live For Today》。<br><br>歌词由黄伟文填词，以"十面埋伏"比喻爱情中无处不在的遗憾与错过。旋律层层递进，陈奕迅极具张力的嗓音将那种"明明就在附近却无法相见"的无奈演绎得淋漓尽致。<br><br>这首歌也因其深刻的情感表达和精良的制作，成为无数乐迷心中的经典之作。'
+            },
+            '海阔天空': {
+                icon: '🎵', category: '歌曲', sub: 'Beyond',
+                desc: '《海阔天空》是香港传奇乐队Beyond的代表作之一，由黄家驹作曲填词，收录于1993年专辑《乐与怒》。<br><br>这首歌不仅是Beyond音乐生涯的巅峰之作，更成为一代人的精神图腾。"原谅我这一生不羁放纵爱自由"的歌词激励了无数追梦人。<br><br>黄家驹去世后，这首歌更添了一层悲壮与怀念的色彩，至今仍是华语乐坛最伟大的作品之一。'
+            },
+            'C罗': {
+                icon: '⚽', category: '球星', sub: 'Cristiano Ronaldo',
+                desc: '克里斯蒂亚诺·罗纳尔多（Cristiano Ronaldo），1985年出生于葡萄牙马德拉群岛，是世界足坛的传奇巨星。<br><br>职业生涯效力过葡萄牙体育、曼联、皇马、尤文图斯、利雅得胜利等豪门，获得5座金球奖、5次欧冠冠军，是欧冠历史最佳射手。<br><br>他以惊人的自律、强悍的身体素质和永不言弃的精神著称，是无数球迷心中的GOAT（历史最佳）。'
+            },
+            '若塔': {
+                icon: '⚽', category: '球星', sub: 'Diogo Jota',
+                desc: '迪奥戈·若塔（Diogo Jota），1996年出生于葡萄牙，是一名技术全面的前锋。<br><br>职业生涯起步于葡超，后效力狼队表现出色，2020年加盟利物浦。在克洛普的体系下，若塔展现出敏锐的射手嗅觉和出色的跑位能力。<br><br>作为葡萄牙国家队的重要成员，他与C罗并肩作战，在2022年世界杯等大赛中为球队贡献力量。'
+            },
+            '莫德里奇': {
+                icon: '⚽', category: '球星', sub: 'Luka Modrić',
+                desc: '卢卡·莫德里奇（Luka Modrić），1985年出生于克罗地亚，世界级中场大师。<br><br>从战火中走出的足球天才，2012年加盟皇家马德里后成为球队中场核心。率领克罗地亚国家队在2018年世界杯获得亚军，创造历史。<br><br>2018年打破梅西C罗的垄断，荣获金球奖。他以超凡的传球视野、控球技术和比赛阅读能力，被公认为现代足球最伟大的中场之一。'
+            },
+            '广州恒大': {
+                icon: '🏆', category: '球队', sub: 'Guangzhou Evergrande',
+                desc: '广州恒大淘宝足球俱乐部，成立于1954年，是中国足球的标杆俱乐部之一。<br><br>2010年恒大集团入主后开启辉煌时代，曾连续7年夺得中超冠军（2011-2017），两次获得亚冠联赛冠军（2013、2015），创造了中国足球的"恒大王朝"。<br><br>球队主场设在天河体育中心，以红色为主色调，拥有庞大的球迷群体。'
+            },
+            '广州富力': {
+                icon: '🏆', category: '球队', sub: 'Guangzhou R&F',
+                desc: '广州富力足球俱乐部，成立于2011年，是广州的另一支中超劲旅。<br><br>富力以蓝色为主色调，主场设于越秀山体育场。球队以技术流打法著称，曾培养出多名优秀球员。<br><br>广州德比（恒大vs富力）是中超最受瞩目的同城德比之一，两队之间的较量总是充满激情与看点。'
+            },
+            '无畏契约': {
+                icon: '🎮', category: '游戏', sub: 'VALORANT',
+                desc: '《无畏契约》（VALORANT）是由拳头游戏（Riot Games）开发的一款5v5战术射击游戏，2020年正式上线。<br><br>游戏融合了《CS:GO》的精准射击机制和英雄技能的战术玩法，每位角色拥有独特的技能，在攻防对抗中创造无限可能。<br><br>凭借流畅的竞技体验和出色的反作弊系统，迅速成为全球最热门的FPS电竞项目之一。'
+            },
+            '暗区突围': {
+                icon: '🎮', category: '游戏', sub: 'Arena Breakout',
+                desc: '《暗区突围》是由腾讯魔方工作室开发的一款硬核战术射击手游。<br><br>游戏以高风险高回报为核心玩法，玩家需要在战场上搜集物资并成功撤离。如果阵亡，将失去带入战场的装备。<br><br>真实的枪械改装系统、拟真的战术策略和紧张刺激的撤离体验，让每一局都充满悬念与挑战。'
+            },
+            '三角洲': {
+                icon: '🎮', category: '游戏', sub: 'Delta Force',
+                desc: '《三角洲》（Delta Force）系列是经典的战术射击游戏，最早由NovaLogic开发。<br><br>该系列以大规模战场、真实武器系统和开放任务著称，是许多老玩家的FPS启蒙之作。<br><br>2023年，腾讯天美工作室宣布重启《三角洲行动》，融合经典战术射击与现代大战场元素，再次点燃玩家的期待。'
+            },
+        };
+
+        const dataEn = {
+            '十面埋伏': {
+                icon: '🎵', category: 'Song', sub: 'Eason Chan',
+                desc: '"Ambush on All Sides" is a classic Cantonese song by Eason Chan, from his 2003 album "Live For Today".<br><br>Lyricist Wyman Wong uses "Ambush on All Sides" as a metaphor for the regrets and missed chances in love. The melody builds layer by layer, as Eason\'s powerful voice perfectly captures the helplessness of being so close yet unable to meet.<br><br>With its profound emotional depth and masterful production, this song has become a timeless classic for millions of music lovers.'
+            },
+            '海阔天空': {
+                icon: '🎵', category: 'Song', sub: 'Beyond',
+                desc: '"Boundless Oceans, Vast Skies" is the magnum opus of Hong Kong legendary band Beyond, written by Wong Ka Kui and released in 1993 on the album "Rock & Roll".<br><br>This song became the spiritual anthem of a generation. The lyric "Forgive me for being unrestrained and loving freedom in this life" has inspired countless dreamers.<br><br>After Wong Ka Kui\'s passing, the song gained an even deeper layer of solemnity and remembrance, and remains one of the greatest works in Chinese music history.'
+            },
+            'C罗': {
+                icon: '⚽', category: 'Star', sub: 'Cristiano Ronaldo',
+                desc: 'Cristiano Ronaldo, born in 1985 on Madeira Island, Portugal, is a football legend.<br><br>He has played for Sporting CP, Manchester United, Real Madrid, Juventus and Al-Nassr, winning 5 Ballon d\'Or awards and 5 Champions League titles. He is the all-time top scorer in Champions League history.<br><br>Known for his incredible discipline, physical prowess and never-give-up spirit, he is regarded as one of the greatest players of all time.'
+            },
+            '若塔': {
+                icon: '⚽', category: 'Star', sub: 'Diogo Jota',
+                desc: 'Diogo Jota, born in 1996 in Portugal, is a versatile and technically gifted forward.<br><br>He started his career in the Portuguese league, impressed at Wolves, and joined Liverpool in 2020. Under Klopp\'s system, Jota has shown sharp goal-scoring instincts and excellent movement.<br><br>As an important member of the Portuguese national team, he has fought alongside Ronaldo in major tournaments including the 2022 World Cup.'
+            },
+            '莫德里奇': {
+                icon: '⚽', category: 'Star', sub: 'Luka Modrić',
+                desc: 'Luka Modrić, born in 1985 in Croatia, is a world-class midfield maestro.<br><br>A football genius who rose from war-torn Croatia, he joined Real Madrid in 2012 and became the heart of their midfield. He led Croatia to the 2018 World Cup final, making history.<br><br>In 2018, he broke the Messi-Ronaldo duopoly to win the Ballon d\'Or. With his extraordinary vision, ball control and game intelligence, he is widely regarded as one of the greatest midfielders of modern football.'
+            },
+            '广州恒大': {
+                icon: '🏆', category: 'Team', sub: 'Guangzhou Evergrande',
+                desc: 'Guangzhou Evergrande Taobao FC, founded in 1954, is one of China\'s most iconic football clubs.<br><br>After Evergrande Group\'s takeover in 2010, they entered a golden era, winning 7 consecutive Chinese Super League titles (2011-2017) and two AFC Champions League titles (2013, 2015), creating the "Evergrande Dynasty".<br><br>Their home stadium is Tianhe Sports Center and they wear red, with a massive and passionate fan base.'
+            },
+            '广州富力': {
+                icon: '🏆', category: 'Team', sub: 'Guangzhou R&F',
+                desc: 'Guangzhou R&F FC, founded in 2011, is the other top-flight club in Guangzhou.<br><br>Known for their blue colors and home stadium at Yuexiushan, R&F plays a technical, possession-based style of football and has developed many talented players.<br><br>The Guangzhou Derby (Evergrande vs R&F) is one of the most anticipated local derbies in the Chinese Super League, always full of passion and excitement.'
+            },
+            '无畏契约': {
+                icon: '🎮', category: 'Game', sub: 'VALORANT',
+                desc: 'VALORANT is a 5v5 tactical shooter developed by Riot Games, officially released in 2020.<br><br>The game combines the precise shooting mechanics of CS:GO with hero ability-based tactical gameplay. Each character has unique skills, creating endless possibilities in attack and defense.<br><br>With its smooth competitive experience and excellent anti-cheat system, it quickly became one of the most popular FPS esports titles worldwide.'
+            },
+            '暗区突围': {
+                icon: '🎮', category: 'Game', sub: 'Arena Breakout',
+                desc: 'Arena Breakout is a hardcore tactical shooter mobile game developed by Tencent\'s Morefun Studios.<br><br>With a high-risk-high-reward core gameplay loop, players must scavenge for supplies on the battlefield and successfully extract. If you die, you lose all the gear you brought in.<br><br>Its realistic weapon modification system, immersive tactical strategy and tense extraction experience make every match full of suspense and challenge.'
+            },
+            '三角洲': {
+                icon: '🎮', category: 'Game', sub: 'Delta Force',
+                desc: 'The Delta Force series is a classic tactical shooter franchise, originally developed by NovaLogic.<br><br>Known for large-scale battlefields, realistic weapon systems and open missions, it was many players\' first FPS love.<br><br>In 2023, Tencent\'s TiMi Studio announced the revival of "Delta Force: Hawk Ops", blending classic tactical shooting with modern large-scale warfare, reigniting fans\' excitement.'
+            },
+        };
+
+        const params = new URLSearchParams(window.location.search);
+        const name = params.get('name');
+
+        function renderItem(lang) {
+            const source = lang === 'zh' ? dataZh : dataEn;
+            const item = source[name];
+            const elTitle = document.getElementById('itemTitle');
+            if (item) {
+                document.getElementById('itemIcon').textContent = item.icon;
+                document.getElementById('itemCategory').textContent = item.category;
+                document.getElementById('itemTitle').textContent = name;
+                document.getElementById('itemSub').textContent = item.sub;
+                document.getElementById('itemDesc').innerHTML = item.desc;
+                document.title = name + (lang === 'zh' ? ' · 介绍' : ' · Intro');
+            } else {
+                elTitle.textContent = lang === 'zh' ? '未找到' : 'Not Found';
+                document.getElementById('itemDesc').innerHTML = '<p class="card__not-found" data-i18n="notFound">' + (lang === 'zh' ? '暂无该内容的介绍' : 'No introduction available') + '</p>';
+            }
+        }
+
+        /* ── i18n ── */
+        const i18nData2 = {
+            zh: { backBtn: '← 返回', notFound: '暂无该内容的介绍' },
+            en: { backBtn: '← Back', notFound: 'No introduction available' },
+        };
+        let cl = localStorage.getItem('lang') || 'zh';
+
+        function applyIntroLang(lang) {
+            cl = lang;
+            localStorage.setItem('lang', lang);
+            const tb = document.getElementById('langToggle');
+            if (tb) tb.textContent = lang === 'zh' ? 'EN' : '中';
+            renderItem(lang);
+            const d = i18nData2[lang];
+            const el = document.querySelector('[data-i18n="backBtn"]');
+            if (el) el.textContent = d.backBtn;
+        }
+
+        applyIntroLang(cl);
+        const lt3 = document.getElementById('langToggle');
+        if (lt3) lt3.addEventListener('click', function() {
+            applyIntroLang(cl === 'zh' ? 'en' : 'zh');
+        });
+    </script>
+</body>
+</html>

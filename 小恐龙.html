@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>小恐龙 · 闯关</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@300;400;600&family=DM+Mono:wght@400&display=swap" rel="stylesheet" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #0a0a0a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            padding: 20px;
+        }
+        .game-wrapper {
+            text-align: center;
+        }
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            max-width: 720px;
+            margin: 0 auto 12px;
+            padding: 0 4px;
+        }
+        .game-header__title {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            color: #fff;
+            text-align: left;
+            line-height: 1.1;
+        }
+        .game-header__title small {
+            display: block;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.2);
+            font-weight: 300;
+        }
+        .game-header__info {
+            text-align: right;
+        }
+        .lang-toggle {
+            font-size: 10px; letter-spacing: 1px; text-transform: uppercase;
+            color: rgba(255,255,255,0.2); background: transparent;
+            border: 1px solid rgba(255,255,255,0.08); border-radius: 20px;
+            padding: 4px 10px; cursor: pointer; transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif; white-space: nowrap;
+            margin-bottom: 4px;
+        }
+        .lang-toggle:hover { color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.2); }
+        .game-header__level {
+            font-family: 'DM Mono', monospace;
+            font-size: 13px;
+            color: #f5576c;
+        }
+        .game-header__level span { color: rgba(255,255,255,0.3); }
+        .game-header__score {
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: rgba(255,255,255,0.15);
+            margin-top: 4px;
+        }
+
+        canvas {
+            display: block;
+            width: 720px;
+            height: 320px;
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            background: #0d0d0d;
+            box-shadow: 0 0 60px rgba(245,87,108,0.04);
+        }
+
+        .game-hint {
+            margin-top: 16px;
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: rgba(255,255,255,0.1);
+        }
+        .game-hint kbd {
+            display: inline-block;
+            padding: 4px 12px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 6px;
+            font-family: 'DM Mono', monospace;
+            font-size: 11px;
+            color: rgba(255,255,255,0.3);
+        }
+
+        /* Overlay */
+        .overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10,10,10,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+        .overlay.show { display: flex; }
+        .overlay__title {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+        .overlay__sub {
+            font-size: 14px;
+            color: rgba(255,255,255,0.3);
+            letter-spacing: 2px;
+            margin-bottom: 32px;
+        }
+        .overlay__btn {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #f5576c, #f093fb);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1px;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: transform 0.2s, box-shadow 0.3s;
+        }
+        .overlay__btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(245,87,108,0.25);
+        }
+
+        @media (max-width: 760px) {
+            canvas { width: 100%; height: auto; aspect-ratio: 720 / 320; }
+            .game-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+            .game-header__info { text-align: left; }
+            .overlay__title { font-size: 32px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <div class="game-header">
+            <div class="game-header__title">
+                🦖 小恐龙
+                <small>Dino Runner</small>
+            </div>
+            <div class="game-header__info">
+                <button class="lang-toggle" id="langToggle">EN</button>
+                <div class="game-header__level" id="levelDisplay">LEVEL <span id="levelNum">1</span> / 5 &nbsp;·&nbsp; <span id="skinName" data-i18n="skin0">烈焰</span></div>
+                <div class="game-header__score" id="scoreDisplay">SCORE  000</div>
+            </div>
+        </div>
+        <canvas id="gameCanvas" width="720" height="320"></canvas>
+        <div class="game-hint" data-i18n="gameHint">按 <kbd>空格</kbd> 跳跃 · 每跳过一个障碍物 +1 分 · 每关 100 分</div>
+    </div>
+
+    <!-- Overlay -->
+    <div class="overlay" id="overlay">
+        <div class="overlay__title" id="overlayTitle">🦖</div>
+        <div class="overlay__sub" id="overlaySub">按下方按钮开始</div>
+        <button class="overlay__btn" id="overlayBtn">开始游戏</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const W = 720, H = 320;
+
+        const levelNumEl = document.getElementById('levelNum');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const overlay = document.getElementById('overlay');
+        const overlayTitle = document.getElementById('overlayTitle');
+        const overlaySub = document.getElementById('overlaySub');
+        const overlayBtn = document.getElementById('overlayBtn');
+
+        /* ── Game State ── */
+        const GROUND_Y = 280;
+        const MAX_LEVEL = 5;
+        const SCORE_PER_LEVEL = 100;
+
+        let gameRunning = false;
+        let level = 1;
+        let score = 0;
+        let gameOver = false;
+
+        /* ── Skins ── */
+        const skins = [
+            { name: '烈焰', colors: ['#f5576c', '#f093fb'], leg: '#d94a64', tail: '#d94a64' },
+            { name: '冰霜', colors: ['#4facfe', '#00f2fe'], leg: '#3a8fd4', tail: '#3a8fd4' },
+            { name: '森林', colors: ['#43e97b', '#38f9d7'], leg: '#2ec97a', tail: '#2ec97a' },
+            { name: '暗夜', colors: ['#a18cd1', '#fbc2eb'], leg: '#8a74c0', tail: '#8a74c0' },
+            { name: '黄金', colors: ['#fee140', '#fa709a'], leg: '#d4b820', tail: '#d4b820' },
+        ];
+        let skinIndex = 0;
+
+        /* ── Dino ── */
+        const dino = {
+            x: 80,
+            y: GROUND_Y,
+            w: 30,
+            h: 40,
+            vy: 0,
+            gravity: 0.6,
+            jumpPower: -12,
+            grounded: true,
+            reset() {
+                this.y = GROUND_Y;
+                this.vy = 0;
+                this.grounded = true;
+            }
+        };
+
+        /* ── Obstacles ── */
+        let obstacles = [];
+        let spawnTimer = 0;
+        let spawnInterval = 80;
+
+        /* ── Speed ── */
+        let baseSpeed = 3.5;
+        let speed = baseSpeed;
+
+        function resetGame() {
+            level = 1;
+            skinIndex = 0;
+            score = 0;
+            speed = baseSpeed;
+            obstacles = [];
+            spawnTimer = 0;
+            dino.reset();
+            gameOver = false;
+            gameRunning = true;
+            updateUI();
+        }
+
+        function nextLevel() {
+            if (level < MAX_LEVEL) {
+                level++;
+                skinIndex = level - 1;
+                score = 0;
+                speed = baseSpeed + (level - 1) * 0.5;
+                obstacles = [];
+                spawnTimer = 0;
+                dino.reset();
+                updateUI();
+            } else {
+                // Victory!
+                gameRunning = false;
+                showOverlay('🎉 通关！', '恭喜你闯过了全部 ' + MAX_LEVEL + ' 关！', '再玩一次');
+            }
+        }
+
+        function updateUI() {
+            levelNumEl.textContent = level;
+            document.getElementById('skinName').textContent = skins[skinIndex].name;
+            scoreDisplay.textContent = 'SCORE  ' + String(score).padStart(3, '0');
+        }
+
+        /* ── Spawn ── */
+        function spawnObstacle() {
+            const types = [
+                { w: 14, h: 28 },  // small cactus
+                { w: 20, h: 36 },  // big cactus
+                { w: 18, h: 24 },  // bird
+            ];
+            const t = types[Math.floor(Math.random() * types.length)];
+            obstacles.push({
+                x: W + 10,
+                y: GROUND_Y + 40 - t.h,
+                w: t.w,
+                h: t.h,
+                type: t.h === 24 ? 'bird' : 'cactus',
+            });
+        }
+
+        /* ── Physics ── */
+        function update() {
+            if (!gameRunning || gameOver) return;
+
+            // Dino jump
+            if (!dino.grounded) {
+                dino.vy += dino.gravity;
+                dino.y += dino.vy;
+                if (dino.y >= GROUND_Y) {
+                    dino.y = GROUND_Y;
+                    dino.vy = 0;
+                    dino.grounded = true;
+                }
+            }
+
+            // Speed increases gradually
+            speed = baseSpeed + (level - 1) * 0.5;
+            if (speed > 8) speed = 8;
+
+            // Spawn
+            spawnTimer++;
+            const interval = Math.max(40, spawnInterval - level * 6);
+            if (spawnTimer > interval + Math.random() * 30) {
+                spawnObstacle();
+                spawnTimer = 0;
+            }
+
+            // Move obstacles
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].x -= speed;
+                // Passed an obstacle → +1 point
+                if (obstacles[i].x + obstacles[i].w < -10) {
+                    score++;
+                    updateUI();
+                    obstacles.splice(i, 1);
+                    // Check level clear
+                    if (score >= SCORE_PER_LEVEL) {
+                        nextLevel();
+                        return;
+                    }
+                    continue;
+                }
+                // Collision
+                const o = obstacles[i];
+                if (
+                    dino.x < o.x + o.w - 4 &&
+                    dino.x + dino.w - 4 > o.x &&
+                    dino.y < o.y + o.h - 4 &&
+                    dino.y + dino.h - 4 > o.y
+                ) {
+                    gameOver = true;
+                    gameRunning = false;
+                    showOverlay('💀 撞到了', '第 ' + level + ' 关 · 得分 ' + score, '重新开始');
+                    return;
+                }
+            }
+        }
+
+        /* ── Draw ── */
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+
+            // Ground
+            ctx.fillStyle = 'rgba(255,255,255,0.03)';
+            ctx.fillRect(0, GROUND_Y + 40, W, 2);
+
+            // Ground line
+            ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, GROUND_Y + 42);
+            ctx.lineTo(W, GROUND_Y + 42);
+            ctx.stroke();
+
+            // Ground dots
+            ctx.fillStyle = 'rgba(255,255,255,0.03)';
+            for (let i = 0; i < 20; i++) {
+                const x = ((i * 37 + score * 0.5) % (W + 20)) - 10;
+                ctx.fillRect(x, GROUND_Y + 48, 3, 3);
+            }
+
+            // Obstacles
+            for (const o of obstacles) {
+                if (o.type === 'bird') {
+                    ctx.fillStyle = '#4facfe';
+                    ctx.beginPath();
+                    ctx.ellipse(o.x + o.w/2, o.y + o.h/2, o.w/2, o.h/2, 0, 0, Math.PI*2);
+                    ctx.fill();
+                    // wings
+                    ctx.fillStyle = '#3a8fd4';
+                    ctx.beginPath();
+                    ctx.moveTo(o.x + 2, o.y + o.h/2);
+                    ctx.lineTo(o.x - 6, o.y);
+                    ctx.lineTo(o.x + 2, o.y + o.h/2 - 4);
+                    ctx.fill();
+                    ctx.beginPath();
+                    ctx.moveTo(o.x + o.w - 2, o.y + o.h/2);
+                    ctx.lineTo(o.x + o.w + 6, o.y);
+                    ctx.lineTo(o.x + o.w - 2, o.y + o.h/2 - 4);
+                    ctx.fill();
+                } else {
+                    // Cactus
+                    const grad = ctx.createLinearGradient(o.x, o.y, o.x + o.w, o.y);
+                    grad.addColorStop(0, '#43e97b');
+                    grad.addColorStop(1, '#38d9a9');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(o.x, o.y, o.w, o.h);
+                    // Spikes
+                    ctx.fillStyle = '#2ec97a';
+                    ctx.fillRect(o.x - 3, o.y + 4, 3, 6);
+                    ctx.fillRect(o.x + o.w, o.y + 10, 3, 6);
+                    ctx.fillRect(o.x + o.w, o.y + 20, 3, 6);
+                }
+            }
+
+            // Dino
+            const d = dino;
+            const skin = skins[skinIndex];
+            // Body
+            const dinoGrad = ctx.createLinearGradient(d.x, d.y, d.x + d.w, d.y);
+            dinoGrad.addColorStop(0, skin.colors[0]);
+            dinoGrad.addColorStop(1, skin.colors[1]);
+            ctx.fillStyle = dinoGrad;
+            ctx.beginPath();
+            ctx.roundRect(d.x, d.y, d.w, d.h, 6);
+            ctx.fill();
+
+            // Eye
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(d.x + d.w - 8, d.y + 10, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0a0a0a';
+            ctx.beginPath();
+            ctx.arc(d.x + d.w - 7, d.y + 10, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Mouth
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.arc(d.x + d.w - 4, d.y + 16, 4, 0, Math.PI * 0.5);
+            ctx.stroke();
+
+            // Legs (animated)
+            const legOffset = gameRunning ? Math.sin(score * 0.05) * 3 : 0;
+            ctx.fillStyle = skin.leg;
+            ctx.fillRect(d.x + 4, d.y + d.h, 7, 6 + legOffset);
+            ctx.fillRect(d.x + d.w - 11, d.y + d.h, 7, 6 - legOffset);
+
+            // Tail
+            ctx.fillStyle = skin.tail;
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y + 12);
+            ctx.lineTo(d.x - 10, d.y + 6);
+            ctx.lineTo(d.x - 8, d.y + 14);
+            ctx.closePath();
+            ctx.fill();
+
+            // Progress bar
+            const progress = Math.min(score / SCORE_PER_LEVEL, 1);
+            ctx.fillStyle = 'rgba(255,255,255,0.03)';
+            ctx.fillRect(20, 14, W - 40, 4);
+            const barGrad = ctx.createLinearGradient(20, 0, W - 40, 0);
+            barGrad.addColorStop(0, '#f5576c');
+            barGrad.addColorStop(1, '#f093fb');
+            ctx.fillStyle = barGrad;
+            ctx.fillRect(20, 14, (W - 40) * progress, 4);
+
+            // Level text on canvas
+            ctx.fillStyle = 'rgba(255,255,255,0.04)';
+            ctx.font = 'bold 80px "Playfair Display", serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(level + '/' + MAX_LEVEL, W / 2, H / 2);
+        }
+
+        /* ── Overlay ── */
+        function showOverlay(title, sub, btnText) {
+            overlayTitle.textContent = title;
+            overlaySub.textContent = sub;
+            overlayBtn.textContent = btnText;
+            overlay.classList.add('show');
+        }
+
+        function hideOverlay() {
+            overlay.classList.remove('show');
+        }
+
+        /* ── Game Loop ── */
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        /* ── Controls ── */
+        document.addEventListener('keydown', function (e) {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (!gameRunning && !overlay.classList.contains('show')) {
+                    // Restart after game over without overlay
+                    resetGame();
+                    hideOverlay();
+                    return;
+                }
+                if (gameRunning && dino.grounded) {
+                    dino.vy = dino.jumpPower;
+                    dino.grounded = false;
+                }
+            }
+        });
+
+        overlayBtn.addEventListener('click', function () {
+            hideOverlay();
+            resetGame();
+        });
+
+        /* ── roundRect polyfill for canvas ── */
+        if (!CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+                if (r > w / 2) r = w / 2;
+                if (r > h / 2) r = h / 2;
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                return this;
+            };
+        }
+
+        /* ── Init ── */
+        showOverlay('🦖 小恐龙', '每跳过一个障碍物 +1 分 · 每关 100 分 · 共 5 关', '开始游戏');
+
+        /* ── i18n ── */
+        const i18nData = {
+            zh: {
+                skin0: '烈焰', skin1: '冰霜', skin2: '森林', skin3: '暗夜', skin4: '黄金',
+                gameHint: '按 空格 跳跃 · 每跳过一个障碍物 +1 分 · 每关 100 分',
+            },
+            en: {
+                skin0: 'Flame', skin1: 'Frost', skin2: 'Forest', skin3: 'Night', skin4: 'Gold',
+                gameHint: 'Press SPACE to jump · +1 per obstacle · 100 per level',
+            },
+        };
+        let currentLang = localStorage.getItem('lang') || 'zh';
+        (function applyLang(lang) {
+            currentLang = lang;
+            localStorage.setItem('lang', lang);
+            const tb = document.getElementById('langToggle');
+            if (tb) tb.textContent = lang === 'zh' ? 'EN' : '中';
+            const data = i18nData[lang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (data[key] !== undefined) el.textContent = data[key];
+            });
+        })(currentLang);
+        const lt2 = document.getElementById('langToggle');
+        if (lt2) lt2.addEventListener('click', function() {
+            const next = currentLang === 'zh' ? 'en' : 'zh';
+            const data = i18nData[next];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (data[key] !== undefined) el.textContent = data[key];
+            });
+            currentLang = next;
+            localStorage.setItem('lang', next);
+            lt2.textContent = next === 'zh' ? 'EN' : '中';
+        });
+        gameLoop();
+    </script>
+
+</body>
+</html>
